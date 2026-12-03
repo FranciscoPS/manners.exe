@@ -146,11 +146,7 @@ public class PlayerHealth : MonoBehaviour, IUpdateable
         OnDamageTaken?.Invoke();
         GameEvents.TriggerPlayerDamaged(damage);
 
-        if (MusicManager.Instance != null && SFXDatabase.Instance != null && SFXDatabase.Instance.playerDamageSFX != null)
-        {
-            float randomPitch = UnityEngine.Random.Range(SFXDatabase.Instance.playerDamagePitchRange.x, SFXDatabase.Instance.playerDamagePitchRange.y);
-            MusicManager.Instance.PlaySFXOneShot(SFXDatabase.Instance.playerDamageSFX, SFXDatabase.Instance.playerDamageVolume, randomPitch);
-        }
+        SFXPlayer.Play(SFXDatabase.Instance.playerDamageSFX);
 
         if (CameraShakeManager.Instance != null)
         {
@@ -197,10 +193,7 @@ public class PlayerHealth : MonoBehaviour, IUpdateable
         if (isDead) return;
         isDead = true;
 
-        if (MusicManager.Instance != null && SFXDatabase.Instance != null && SFXDatabase.Instance.playerDeathSFX != null)
-        {
-            MusicManager.Instance.PlaySFXOneShot(SFXDatabase.Instance.playerDeathSFX, SFXDatabase.Instance.playerDeathVolume);
-        }
+        SFXPlayer.Play(SFXDatabase.Instance.playerDeathSFX);
 
         PlayerController controller = GetComponent<PlayerController>();
         if (controller != null)

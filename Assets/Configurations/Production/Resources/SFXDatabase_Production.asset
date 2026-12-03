@@ -12,29 +12,120 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1cc286c2e603bc544b62795bd9b9c18d, type: 3}
   m_Name: SFXDatabase_Production
   m_EditorClassIdentifier: Assembly-CSharp::SFXDatabase
-  holdUpgradeSFX: {fileID: 8300000, guid: 573d25b8347c2e84e95286a34b5053ab, type: 3}
-  completeUpgradeSFX: {fileID: 8300000, guid: 23d8aed9455e5a448a4badd059597b76, type: 3}
+  hoverSFX:
+    clips:
+    - {fileID: 8300000, guid: deab348d287bd4ef08dff320224d8dec, type: 3}
+    - {fileID: 8300000, guid: a89eee7e8ad6d40889054d854f3bb279, type: 3}
+    volume: 0.25
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0.04
+    maxVoices: 2
+  clickSFX:
+    clips:
+    - {fileID: 8300000, guid: b4332d0ab818747eeb5e8250a9d7f1d8, type: 3}
+    volume: 0.8
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0.05
+    maxVoices: 2
+  holdUpgradeSFX:
+    clips:
+    - {fileID: 8300000, guid: a4a46bbae431646bf9bfc3fc4500d6ac, type: 3}
+    volume: 0.7
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0
+    maxVoices: 1
+  holdChestUpgradeSFX:
+    clips:
+    - {fileID: 8300000, guid: 9eaf37fa5277d4f5e9401d8010ddc5f2, type: 3}
+    volume: 0.7
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0
+    maxVoices: 1
+  completeUpgradeSFX:
+    clips:
+    - {fileID: 8300000, guid: fccb234dc4ddc4cccb7a5e817958b278, type: 3}
+    - {fileID: 8300000, guid: 31360d52b54dc4f8fac1baf0bde71fd2, type: 3}
+    volume: 0.8
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0.05
+    maxVoices: 2
+  holdSFXFadeOut: 0.12
   levelUpSFX: {fileID: 8300000, guid: d6368b9a778dbf04e817ca6333efb004, type: 3}
-  coinCollectSFX: {fileID: 8300000, guid: 57006ef8ee791734c9e331ca727d3a32, type: 3}
+  playerMoveSFX:
+    clips:
+    - {fileID: 8300000, guid: f20fd923647f347c18ad565f7e3a190d, type: 3}
+    - {fileID: 8300000, guid: 6e2defbea0af548579ff24b75b956b79, type: 3}
+    - {fileID: 8300000, guid: b0c465b6cc56d45a594829bed61d8020, type: 3}
+    - {fileID: 8300000, guid: e5e5844dadea94b27a22a1026c26bce3, type: 3}
+    volume: 0.35
+    pitchRange: {x: 0.95, y: 1.05}
+    minInterval: 0
+    maxVoices: 3
+  moveSoundInterval: 0.75
+  playerDamageSFX:
+    clips:
+    - {fileID: 8300000, guid: b15b4044e1abb4da19b116e2f881b2d7, type: 3}
+    - {fileID: 8300000, guid: f5c9700e471db44b998569465323dc62, type: 3}
+    - {fileID: 8300000, guid: 8a93f02ed57b845e8aaa29647eff2ae3, type: 3}
+    volume: 1
+    pitchRange: {x: 0.95, y: 1.05}
+    minInterval: 0.15
+    maxVoices: 2
+  playerDeathSFX:
+    clips:
+    - {fileID: 8300000, guid: 61948f4c1dbf544d2a9d572ad7a06ec6, type: 3}
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0
+    maxVoices: 1
+  shootSFX:
+    clips:
+    - {fileID: 8300000, guid: 5f95a9548ea844e519e965ac622f4b13, type: 3}
+    - {fileID: 8300000, guid: b9a876ad3948e488290895192a89bd7b, type: 3}
+    - {fileID: 8300000, guid: b8d666f1cf2e247669c09f4bb314e431, type: 3}
+    - {fileID: 8300000, guid: ecf747ff6ae5d440caec738ed429c1ff, type: 3}
+    volume: 0.3
+    pitchRange: {x: 0.97, y: 1.03}
+    minInterval: 0.05
+    maxVoices: 4
+  enemyHitSFX:
+    clips:
+    - {fileID: 8300000, guid: b2ff8b604224e4709a70f5300f14e1f9, type: 3}
+    - {fileID: 8300000, guid: a5910bb736a924e4b92d32c9001352ff, type: 3}
+    volume: 0.3
+    pitchRange: {x: 0.95, y: 1.05}
+    minInterval: 0.05
+    maxVoices: 3
+  enemyDeathSFX:
+    clips:
+    - {fileID: 8300000, guid: 32aa13a029489481cb36947ff166fda5, type: 3}
+    - {fileID: 8300000, guid: c8e24ff20ad8b4df2a7cbfd12c4a264c, type: 3}
+    - {fileID: 8300000, guid: fe6e4766d00e049669fbd42514e7f1b2, type: 3}
+    volume: 0.4
+    pitchRange: {x: 0.93, y: 1.07}
+    minInterval: 0.06
+    maxVoices: 5
+  buildingDestroySFX:
+    clips:
+    - {fileID: 8300000, guid: b119e5b56b83449c58b1a8996d8d30c6, type: 3}
+    - {fileID: 8300000, guid: 0336653b871d84dbf9e78d1c11158179, type: 3}
+    - {fileID: 8300000, guid: 5d4f0c55c8f94441597b0283986ceac2, type: 3}
+    volume: 0.6
+    pitchRange: {x: 0.95, y: 1.05}
+    minInterval: 0.1
+    maxVoices: 3
+  coinCollectSFX:
+    clips:
+    - {fileID: 8300000, guid: bf6026094db874e32a8d1bc44dc2db57, type: 3}
+    - {fileID: 8300000, guid: 026344ba4b2ae46fface0335a7a238d4, type: 3}
+    - {fileID: 8300000, guid: 9dd5c684d1ff441b3a53897895eba00a, type: 3}
+    volume: 0.85
+    pitchRange: {x: 0.95, y: 1.1}
+    minInterval: 0.05
+    maxVoices: 4
   expOrbCollectSFX: {fileID: 8300000, guid: df77b1e3552e0104daf11114b1c17ea4, type: 3}
   diamondCollectSFX: {fileID: 8300000, guid: 9543a612071c44648935ee262653b3a1, type: 3}
-  shootSFX: {fileID: 8300000, guid: d9d6f765843a2cb4c95651338f66229f, type: 3}
-  buildingDestroySFX: {fileID: 8300000, guid: f3b44132436bea14a85a3041767e2cac, type: 3}
-  playerMoveSFX: {fileID: 8300000, guid: a17caa0938826914dbcf9ae4da5e67c5, type: 3}
-  playerDamageSFX: {fileID: 8300000, guid: dcb96d03e5348854c8985da7f0aebcff, type: 3}
-  playerDeathSFX: {fileID: 8300000, guid: 36e0ed91663151f4e8fc81d4297c1f10, type: 3}
-  enemyDeathSFX: {fileID: 8300000, guid: 0928e7616eb95c7498015c9afc56ce09, type: 3}
-  overtimeAlertSFX: {fileID: 8300000, guid: 7e729a0a1f43b4ae3a1795c0f0304740, type: 3}
-  upgradeVolume: 0.8
   collectibleVolume: 0.6
-  shootVolume: 0.3
-  buildingDestroyVolume: 0.1
-  playerMoveVolume: 0.3
-  playerDamageVolume: 0.44
-  playerDeathVolume: 0.8
-  enemyDeathVolume: 0.303
+  overtimeAlertSFX: {fileID: 8300000, guid: 7e729a0a1f43b4ae3a1795c0f0304740, type: 3}
   overtimeAlertVolume: 0.9
-  playerMovePitchRange: {x: 0.95, y: 1.05}
-  playerDamagePitchRange: {x: 0.9, y: 1.1}
-  enemyDeathPitchRange: {x: 0.85, y: 1.15}
-  moveSoundInterval: 0.75
+  voiceCount: 20

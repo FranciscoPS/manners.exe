@@ -490,7 +490,7 @@ public class MainMenuUIManager : MonoBehaviour
     {
         if (ScreenTransition.IsRunning) return;
 
-        MusicManager.Instance?.PlayUISound(MusicManager.Instance.clickSFX);
+        SFXPlayer.Play(SFXDatabase.Instance.clickSFX);
 
         if (MusicManager.Instance != null)
             MusicManager.Instance.FadeOutMenuMusic(ScreenTransition.PowerOffDuration);

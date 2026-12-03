@@ -65,10 +65,7 @@ public class Collectible : BaseCollectible
                 FloatingTextManager.Instance.ShowCoins(value, textPosition);
             }
 
-            if (PickupAudioManager.Instance != null)
-            {
-                PickupAudioManager.Instance.PlayCoinSound();
-            }
+            SFXPlayer.Play(SFXDatabase.Instance.coinCollectSFX);
         }
         else if (type == CollectibleType.Diamond)
         {

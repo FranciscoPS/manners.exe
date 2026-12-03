@@ -21,5 +21,20 @@ MonoBehaviour:
   laserDamageMultiplier: 1.25
   visualPrefabOverride: {fileID: 549942749770243848, guid: 790f7e3dda625554b9457c056ff5781f, type: 3}
   visualColor: {r: 0.4, g: 0.85, b: 1, a: 0.18431373}
-  activationSFX: {fileID: 0}
-  sfxVolume: 0.7
+  activationSFX:
+    clips:
+    - {fileID: 8300000, guid: 9ee773133dd1e42c5b3045c99ce5c349, type: 3}
+    - {fileID: 8300000, guid: 403bfb6d5d5a640b6a1664450c5890dd, type: 3}
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0
+    maxVoices: 1
+  iceHitSFX:
+    clips:
+    - {fileID: 8300000, guid: 523a26d8c3f024eed8325a7fe5bfeb3c, type: 3}
+    - {fileID: 8300000, guid: 535a0d92fb7814a829fb4e21163932ea, type: 3}
+    - {fileID: 8300000, guid: 36c68b186da78409e85730c383d444f9, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.95, y: 1.05}
+    minInterval: 0.05
+    maxVoices: 2

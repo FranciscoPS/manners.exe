@@ -5,7 +5,6 @@ public class PickupAudioManager : MonoBehaviour
     public static PickupAudioManager Instance { get; private set; }
 
     [Header("Audio Clips")]
-    [SerializeField] private AudioClip coinSound;
     [SerializeField] private AudioClip diamondSound;
     [SerializeField] private AudioClip experienceOrbSound;
 
@@ -19,12 +18,7 @@ public class PickupAudioManager : MonoBehaviour
     [SerializeField] private float largeOrbPitchMin = 0.7f;
     [SerializeField] private float largeOrbPitchMax = 0.9f;
 
-    [Header("Coin Pitch Settings")]
-    [SerializeField] private float coinPitchMin = 0.95f;
-    [SerializeField] private float coinPitchMax = 1.15f;
-
     [Header("Volume Settings")]
-    [SerializeField] private float coinVolume = 0.7f;
     [SerializeField] private float diamondVolume = 0.6f;
     [SerializeField] private float orbVolume = 0.8f;
 
@@ -33,7 +27,6 @@ public class PickupAudioManager : MonoBehaviour
     [Tooltip("Cooldown mínimo entre sonidos de orbe. Sin esto, 30+ orbes en burst = 30 PlayOneShot en el mismo frame.")]
     [SerializeField] private float orbSoundCooldown = 0.04f;
 
-    private AudioSource coinAudioSource;
     private AudioSource diamondAudioSource;
     private AudioSource orbAudioSource;
     private float lastDiamondSoundTime = -999f;
@@ -47,10 +40,6 @@ public class PickupAudioManager : MonoBehaviour
             transform.SetParent(null);
             DontDestroyOnLoad(gameObject);
 
-            coinAudioSource = gameObject.AddComponent<AudioSource>();
-            coinAudioSource.playOnAwake = false;
-            coinAudioSource.spatialBlend = 0f;
-
             diamondAudioSource = gameObject.AddComponent<AudioSource>();
             diamondAudioSource.playOnAwake = false;
             diamondAudioSource.spatialBlend = 0f;
@@ -63,20 +52,6 @@ public class PickupAudioManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
-        }
-    }
-
-    public void PlayCoinSound()
-    {
-        if (coinSound != null && coinAudioSource != null)
-        {
-            coinAudioSource.pitch = Random.Range(coinPitchMin, coinPitchMax);
-            float finalVolume = coinVolume;
-            if (MusicManager.Instance != null)
-            {
-                finalVolume *= MusicManager.Instance.GetSFXVolume();
-            }
-            coinAudioSource.PlayOneShot(coinSound, finalVolume);
         }
     }
 

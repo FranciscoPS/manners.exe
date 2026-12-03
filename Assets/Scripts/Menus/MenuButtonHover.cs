@@ -93,7 +93,7 @@ public class MenuButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExit
     {
         hovering = true;
         if (IsInteractable()) Animate(hoverScale, hoverRotation, hoverShadow, Ease.OutBack);
-        MusicManager.Instance?.PlayUISound(MusicManager.Instance.hoverSFX);
+        SFXPlayer.Play(SFXDatabase.Instance.hoverSFX);
 
         if (changeTextOnHover)
         {
@@ -143,7 +143,7 @@ public class MenuButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        MusicManager.Instance?.PlayUISound(MusicManager.Instance.clickSFX);
+        SFXPlayer.Play(SFXDatabase.Instance.clickSFX);
     }
 
     private bool IsInteractable()

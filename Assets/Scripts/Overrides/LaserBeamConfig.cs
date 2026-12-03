@@ -60,9 +60,8 @@ public class LaserBeamConfig : OverrideEffectConfig
     public float fireShake = 0.3f;
 
     [Header("Audio")]
-    [Tooltip("Sonido que se reproduce cada vez que se dispara un barrido. Opcional.")]
-    public AudioClip fireSFX;
-    [Range(0f, 1f)] public float sfxVolume = 0.7f;
+    [Tooltip("Suena cada vez que se dispara un barrido, aunque salgan varios rayos a la vez.")]
+    public SFXCue fireSFX = new SFXCue(0.6f, 0.1f, 2);
 
     public override void ApplyTo(GameObject effectInstance)
     {

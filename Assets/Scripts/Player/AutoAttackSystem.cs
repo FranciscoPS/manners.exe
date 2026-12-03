@@ -123,10 +123,7 @@ public class AutoAttackSystem : MonoBehaviour, IUpdateable
             return;
         }
 
-        if (MusicManager.Instance != null && SFXDatabase.Instance != null && SFXDatabase.Instance.shootSFX != null)
-        {
-            MusicManager.Instance.PlaySFXOneShot(SFXDatabase.Instance.shootSFX, SFXDatabase.Instance.shootVolume);
-        }
+        SFXPlayer.Play(SFXDatabase.Instance.shootSFX);
 
         float multiShotProb = 0f;
         int extraBullets = 0;

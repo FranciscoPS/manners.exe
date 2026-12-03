@@ -140,6 +140,8 @@ public class EnemyHealth : MonoBehaviour
             GameSessionStats.Instance.RegisterEnemyKill();
         }
 
+        SFXPlayer.Play(SFXDatabase.Instance.enemyDeathSFX);
+
         if (explosionPrefab != null)
         {
 

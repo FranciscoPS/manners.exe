@@ -152,10 +152,7 @@ public class BuildingsScript : MonoBehaviour
             CameraShakeManager.Instance.Shake(shakeForce);
         }
 
-        if (MusicManager.Instance != null && SFXDatabase.Instance != null && SFXDatabase.Instance.buildingDestroySFX != null)
-        {
-            MusicManager.Instance.PlaySFXOneShot(SFXDatabase.Instance.buildingDestroySFX, SFXDatabase.Instance.buildingDestroyVolume);
-        }
+        SFXPlayer.Play(SFXDatabase.Instance.buildingDestroySFX);
 
         if (displayVfxExplosion)
         {

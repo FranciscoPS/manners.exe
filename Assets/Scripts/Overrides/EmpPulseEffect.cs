@@ -136,8 +136,7 @@ public class EmpPulseEffect : MonoBehaviour, IOverrideEffect, IUpdateable
 
         SpawnVisual();
 
-        if (Config.pulseSFX != null && MusicManager.Instance != null)
-            MusicManager.Instance.PlaySFXOneShot(Config.pulseSFX, Config.sfxVolume);
+        SFXPlayer.Play(Config.pulseSFX);
     }
 
     private void UpdateExpansion(float deltaTime)

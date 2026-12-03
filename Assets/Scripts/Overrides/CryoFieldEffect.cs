@@ -50,8 +50,7 @@ public class CryoFieldEffect : MonoBehaviour, IOverrideEffect, IUpdateable
         tickTimer = Config.tickInterval;
         remainingExtraPulses = 0;
 
-        if (Config.activationSFX != null && MusicManager.Instance != null)
-            MusicManager.Instance.PlaySFXOneShot(Config.activationSFX, Config.sfxVolume);
+        SFXPlayer.Play(Config.activationSFX);
     }
 
     public void Deactivate()
@@ -128,6 +127,7 @@ public class CryoFieldEffect : MonoBehaviour, IOverrideEffect, IUpdateable
             if (echoVisuals[i] == null)
                 echoVisuals.RemoveAt(i);
 
+        int hitCount = 0;
         if (applyDamageThisFrame)
             combat.BeginTick(OverrideAttackSource.Cryo, Config.damagePerTick, center, player.forward);
 
@@ -145,12 +145,17 @@ public class CryoFieldEffect : MonoBehaviour, IOverrideEffect, IUpdateable
                 controller.ApplySlow(Config.slowMultiplier, SlowRefreshWindow);
 
             if (applyDamageThisFrame)
+            {
                 combat.Hit(enemy);
+                hitCount++;
+            }
         }
 
         if (applyDamageThisFrame)
         {
             combat.EndTick();
+            if (hitCount > 0)
+                SFXPlayer.Play(Config.iceHitSFX);
             if (isEcho)
             {
                 GameObject visual = OverrideCombatResolver.ShowPulse(center, Config.radius, Config.visualColor);

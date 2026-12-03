@@ -153,6 +153,8 @@ public class Projectile : MonoBehaviour, IPoolable, IUpdateable
     {
         if (other.CompareTag("Enemy"))
         {
+            SFXPlayer.Play(SFXDatabase.Instance.enemyHitSFX);
+
             if (isExplosive)
             {
 

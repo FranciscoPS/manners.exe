@@ -126,7 +126,7 @@ public class ChestOpeningSequence : MonoBehaviour
         if (showcase.IsActive)
             showcase.SetAlpha(1f);
 
-        PlayClip(config.buildupSFX, config.sfxVolume);
+        SFXPlayer.Play(config.buildupSFX);
 
         if (showcase.IsActive && showcase.ClipLength > 0.05f)
             yield return RunClipTimeline(config, chestPosition);
@@ -249,7 +249,7 @@ public class ChestOpeningSequence : MonoBehaviour
     private void TriggerBurst(ChestOpeningConfig config, Vector3 chestPosition)
     {
         CameraShakeManager.Instance?.Shake(config.burstShakeForce);
-        PlayClip(config.burstSFX, config.sfxVolume);
+        SFXPlayer.Play(config.burstSFX);
         SpawnWorldBurst(chestPosition);
         aura.SpinMultiplier = 3f;
     }
@@ -346,12 +346,6 @@ public class ChestOpeningSequence : MonoBehaviour
         }
 
         return false;
-    }
-
-    private static void PlayClip(AudioClip clip, float volume)
-    {
-        if (clip == null || MusicManager.Instance == null) return;
-        MusicManager.Instance.PlaySFXOneShot(clip, volume);
     }
 
     private void SpawnWorldBurst(Vector3 position)

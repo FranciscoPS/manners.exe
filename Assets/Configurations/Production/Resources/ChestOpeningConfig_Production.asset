@@ -21,9 +21,19 @@ MonoBehaviour:
   anticipationShakeForce: 0.15
   anticipationShakeInterval: 0.35
   burstShakeForce: 2.2
-  buildupSFX: {fileID: 0}
-  burstSFX: {fileID: 0}
-  sfxVolume: 0.85
+  buildupSFX:
+    clips: []
+    volume: 0.85
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0
+    maxVoices: 1
+  burstSFX:
+    clips:
+    - {fileID: 8300000, guid: 0d017a3c0e1a34bdea10c2cfc2dc4a33, type: 3}
+    volume: 0.85
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0
+    maxVoices: 1
   allowSkip: 1
   skipKey: 1
   showcaseEnabled: 1

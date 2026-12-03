@@ -152,8 +152,7 @@ public class LaserBeamEffect : MonoBehaviour, IOverrideEffect, IUpdateable
         if (Config.fireShake > 0f && CameraShakeManager.Instance != null)
             CameraShakeManager.Instance.Shake(Config.fireShake);
 
-        if (Config.fireSFX != null && MusicManager.Instance != null)
-            MusicManager.Instance.PlaySFXOneShot(Config.fireSFX, Config.sfxVolume);
+        SFXPlayer.Play(Config.fireSFX);
     }
 
     private Vector3 PickTarget()

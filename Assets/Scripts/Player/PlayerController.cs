@@ -65,16 +65,15 @@ public class PlayerController : MonoBehaviour, IUpdateable, IFixedUpdateable
             moveSoundTimer = 0f;
         }
 
-        if (isPlayingMoveSound && MusicManager.Instance != null && SFXDatabase.Instance != null)
+        if (isPlayingMoveSound)
         {
             moveSoundTimer -= deltaTime;
 
             if (moveSoundTimer <= 0f)
             {
-                MusicManager.Instance.PlaySFXOneShot(SFXDatabase.Instance.playerMoveSFX, SFXDatabase.Instance.playerMoveVolume);
-
-                float speedMultiplier = GetSpeedMultiplier();
-                moveSoundTimer = SFXDatabase.Instance.moveSoundInterval / speedMultiplier;
+                SFXDatabase sfx = SFXDatabase.Instance;
+                SFXPlayer.Play(sfx.playerMoveSFX);
+                moveSoundTimer = sfx.moveSoundInterval / GetSpeedMultiplier();
             }
         }
 

@@ -11,9 +11,6 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
 
     [Header("Hold Settings")]
     [SerializeField] private float holdDuration = 0.5f;
-    [SerializeField] private int holdSFXRepeatCount = 3;
-    [SerializeField] private float holdSFXPitchStart = 1.0f;
-    [SerializeField] private float holdSFXPitchEnd = 1.3f;
 
     [Header("Colores del relleno")]
     [Tooltip("Color del relleno al mantener pulsada una mejora normal. Se usa aunque la tarjeta se configure antes de activarse.")]
@@ -26,8 +23,9 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
     private bool isHolding = false;
     private float holdTimer = 0f;
     private Button button;
-    private int currentSFXPlayCount = 0;
     private bool isPremiumStyle;
+    private SFXCue holdSound;
+    private SFXHandle holdVoice;
 
     public System.Action OnHoldComplete;
 
@@ -67,6 +65,11 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
         }
     }
 
+    public void SetHoldSound(SFXCue cue)
+    {
+        holdSound = cue;
+    }
+
     public bool IsActive => isActiveAndEnabled;
     private void OnEnable() => UpdateManager.Instance?.Register(this);
     private void OnDisable() { UpdateManager.Instance?.Unregister(this); ResetHold(); }
@@ -90,13 +93,6 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
                 }
             }
 
-            int targetPlayCount = Mathf.FloorToInt((holdTimer / holdDuration) * holdSFXRepeatCount);
-            if (targetPlayCount > currentSFXPlayCount && currentSFXPlayCount < holdSFXRepeatCount)
-            {
-                currentSFXPlayCount = targetPlayCount;
-                PlayHoldSFX();
-            }
-
             if (holdTimer >= holdDuration)
             {
                 CompleteHold();
@@ -104,14 +100,10 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
         }
     }
 
-    private void PlayHoldSFX()
+    private void StopHoldSound()
     {
-        if (MusicManager.Instance != null && SFXDatabase.Instance != null && SFXDatabase.Instance.holdUpgradeSFX != null)
-        {
-            float progress = (float)currentSFXPlayCount / holdSFXRepeatCount;
-            float pitch = Mathf.Lerp(holdSFXPitchStart, holdSFXPitchEnd, progress);
-            MusicManager.Instance.PlaySFXOneShot(SFXDatabase.Instance.holdUpgradeSFX, SFXDatabase.Instance.upgradeVolume, pitch);
-        }
+        SFXPlayer.Stop(holdVoice, SFXDatabase.Instance.holdSFXFadeOut);
+        holdVoice = default;
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -121,7 +113,6 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
 
         isHolding = true;
         holdTimer = 0f;
-        currentSFXPlayCount = 0;
 
         if (fillOverlayImage != null)
         {
@@ -131,7 +122,8 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
             fillOverlayImage.color = isPremiumStyle ? premiumFillColor : normalFillColor;
         }
 
-        PlayHoldSFX();
+        StopHoldSound();
+        holdVoice = SFXPlayer.Play(holdSound ?? SFXDatabase.Instance.holdUpgradeSFX);
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -148,10 +140,8 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
     {
         isHolding = false;
 
-        if (MusicManager.Instance != null && SFXDatabase.Instance != null && SFXDatabase.Instance.completeUpgradeSFX != null)
-        {
-            MusicManager.Instance.PlaySFXOneShot(SFXDatabase.Instance.completeUpgradeSFX, SFXDatabase.Instance.upgradeVolume);
-        }
+        holdVoice = default;
+        SFXPlayer.Play(SFXDatabase.Instance.completeUpgradeSFX);
 
         OnHoldComplete?.Invoke();
 
@@ -169,7 +159,7 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
 
         isHolding = false;
         holdTimer = 0f;
-        currentSFXPlayCount = 0;
+        StopHoldSound();
 
         if (fillOverlayImage != null)
         {

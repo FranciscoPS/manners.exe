@@ -36,9 +36,8 @@ public class EmpPulseConfig : OverrideEffectConfig
     public float ringLifetime = 0.4f;
 
     [Header("Audio")]
-    [Tooltip("Sonido que se reproduce cada vez que se dispara un pulso. Opcional.")]
-    public AudioClip pulseSFX;
-    [Range(0f, 1f)] public float sfxVolume = 0.7f;
+    [Tooltip("Suena cada vez que se dispara un pulso, también en los pulsos extra.")]
+    public SFXCue pulseSFX = new SFXCue(0.45f, 0.05f, 3);
 
     public override void ApplyTo(GameObject effectInstance)
     {

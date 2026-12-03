@@ -28,9 +28,10 @@ public class CryoFieldConfig : OverrideEffectConfig
     public Color visualColor = new Color(0.4f, 0.85f, 1f, 0.35f);
 
     [Header("Audio")]
-    [Tooltip("Sonido que se reproduce una vez, al activarse la sobrecarga. Opcional.")]
-    public AudioClip activationSFX;
-    [Range(0f, 1f)] public float sfxVolume = 0.7f;
+    [Tooltip("Suena una vez, al activarse la sobrecarga.")]
+    public SFXCue activationSFX = new SFXCue(1f, 0f, 1);
+    [Tooltip("Suena cada vez que el área golpea a enemigos: una vez por pulso de daño (también en los pulsos extra), aunque golpee a varios a la vez.")]
+    public SFXCue iceHitSFX = new SFXCue(0.8f, 0.05f, 2);
 
     public override void ApplyTo(GameObject effectInstance)
     {

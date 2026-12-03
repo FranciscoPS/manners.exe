@@ -28,10 +28,9 @@ public class ChestOpeningConfig : ScriptableObject
 
     [Header("=== SFX (opcional) ===")]
     [Tooltip("Sonido que arranca junto con la anticipación (temblor + oscurecido).")]
-    public AudioClip buildupSFX;
+    public SFXCue buildupSFX = new SFXCue(0.85f, 0f, 1);
     [Tooltip("Sonido del estallido de luz.")]
-    public AudioClip burstSFX;
-    [Range(0f, 1f)] public float sfxVolume = 0.85f;
+    public SFXCue burstSFX = new SFXCue(0.85f, 0f, 1);
 
     [Header("=== CONTROLES ===")]
     [Tooltip("Si está activo, el jugador puede saltarse la cinemática presionando la tecla de salto.")]
