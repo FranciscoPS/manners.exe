@@ -257,7 +257,15 @@ public class SFXTests
             cues.Add($"{chest.name}.burstSFX", chest.burstSFX);
         }
 
-        Assert.AreEqual(14 + 2 * 4 + 2, cues.Count, "Faltan configs de sobrecarga en producción o en el sandbox.");
+        foreach (string path in new[] { SandboxSetupTools.ProductionScreenTransitionConfigPath, SandboxSetupTools.ScreenTransitionConfigPath })
+        {
+            ScreenTransitionConfig transition = AssetDatabase.LoadAssetAtPath<ScreenTransitionConfig>(path);
+            Assert.IsNotNull(transition, path);
+            cues.Add($"{transition.name}.powerOffSFX", transition.powerOffSFX);
+            cues.Add($"{transition.name}.powerOnSFX", transition.powerOnSFX);
+        }
+
+        Assert.AreEqual(14 + 2 * 4 + 2 + 2 * 2, cues.Count, "Faltan configs de sobrecarga en producción o en el sandbox.");
         foreach (KeyValuePair<string, SFXCue> entry in cues)
         {
             Assert.IsTrue(entry.Value != null && entry.Value.HasClips, $"{entry.Key} no tiene clips.");

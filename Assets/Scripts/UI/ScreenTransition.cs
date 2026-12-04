@@ -156,7 +156,7 @@ public sealed class ScreenTransition : MonoBehaviour
         }
 
         Show(capture);
-        PlaySound(config.powerOffSFX);
+        SFXPlayer.Play(config.powerOffSFX);
         yield return PowerOff();
 
         beforeLoad?.Invoke();
@@ -201,7 +201,7 @@ public sealed class ScreenTransition : MonoBehaviour
         Apply(0f, 0f, config.flashStrength, 0f, 0f);
         yield return Hold(config.powerOnDelay);
 
-        PlaySound(config.powerOnSFX);
+        SFXPlayer.Play(config.powerOnSFX);
         yield return Animate(config.dotInDuration, t => Apply(0f, 0f, config.flashStrength, t, t));
         yield return Animate(config.expandDuration, t => Apply(config.expandCurve.Evaluate(t), 0f, config.flashStrength, 1f, 1f));
         yield return Animate(config.openDuration, t =>
@@ -285,12 +285,6 @@ public sealed class ScreenTransition : MonoBehaviour
         Shader.SetGlobalFloat(ScanlineCountId, config.scanlineCount);
         Shader.SetGlobalFloat(ScanlineStrengthId, config.scanlineStrength);
         Shader.SetGlobalFloat(EdgeSoftnessId, config.edgeSoftness);
-    }
-
-    private void PlaySound(AudioClip clip)
-    {
-        if (clip != null && MusicManager.Instance != null)
-            MusicManager.Instance.PlaySFXOneShot(clip, config.sfxVolume);
     }
 
     private static void QuitApplication()

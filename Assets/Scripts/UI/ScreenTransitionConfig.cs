@@ -57,12 +57,11 @@ public class ScreenTransitionConfig : ScriptableObject
     [Tooltip("Suavizado del borde de la imagen, la línea y el punto, en píxeles.")]
     [Range(0.5f, 8f)] public float edgeSoftness = 1.5f;
 
-    [Header("=== SONIDO (opcional) ===")]
-    [Tooltip("Sonido al apagarse la pantalla. Suena con el volumen de efectos del jugador.")]
-    public AudioClip powerOffSFX;
-    [Tooltip("Sonido al encenderse la pantalla en la escena nueva.")]
-    public AudioClip powerOnSFX;
-    [Range(0f, 1f)] public float sfxVolume = 0.8f;
+    [Header("=== SONIDO ===")]
+    [Tooltip("Sonido de tele que se apaga: suena al empezar el apagado, antes de cambiar de escena o cerrar el juego. Usa el volumen de efectos del jugador, como el resto de SFX.")]
+    public SFXCue powerOffSFX = new SFXCue(0.6f);
+    [Tooltip("Sonido de tele que se enciende: suena cuando aparece el punto en la escena nueva. Usa el volumen de efectos del jugador, como el resto de SFX.")]
+    public SFXCue powerOnSFX = new SFXCue(0.6f);
 
     public float PowerOffDuration => collapseDuration + shrinkDuration + dotHoldDuration + dotFadeDuration + offHoldDuration;
 

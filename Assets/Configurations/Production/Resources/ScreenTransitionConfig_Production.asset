@@ -128,6 +128,17 @@ MonoBehaviour:
   scanlineCount: 270
   scanlineStrength: 0.3
   edgeSoftness: 1.5
-  powerOffSFX: {fileID: 0}
-  powerOnSFX: {fileID: 0}
-  sfxVolume: 0.8
+  powerOffSFX:
+    clips:
+    - {fileID: 8300000, guid: f69d7fe2988735d498c97dd0d4f4c090, type: 3}
+    volume: 0.6
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0
+    maxVoices: 0
+  powerOnSFX:
+    clips:
+    - {fileID: 8300000, guid: 2084e5d02d66cfe43aa48d28d52f01f7, type: 3}
+    volume: 0.6
+    pitchRange: {x: 1, y: 1}
+    minInterval: 0
+    maxVoices: 0
