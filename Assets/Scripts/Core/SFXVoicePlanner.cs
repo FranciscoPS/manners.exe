@@ -27,6 +27,11 @@ public sealed class SFXVoicePlanner
 
     public bool TryStart(SFXCue cue, float now, out int voice, out int clip, out float pitch)
     {
+        return TryStart(cue, now, 1f, out voice, out clip, out pitch);
+    }
+
+    public bool TryStart(SFXCue cue, float now, float pitchScale, out int voice, out int clip, out float pitch)
+    {
         voice = -1;
         clip = -1;
         pitch = 1f;
@@ -37,7 +42,7 @@ public sealed class SFXVoicePlanner
         AudioClip audioClip = cue.clips[clip];
         if (audioClip == null) return false;
 
-        pitch = PickPitch(cue);
+        pitch = PickPitch(cue, pitchScale);
         voice = PickVoice(cue, now);
 
         owners[voice] = cue;
@@ -81,11 +86,11 @@ public sealed class SFXVoicePlanner
         return index;
     }
 
-    private static float PickPitch(SFXCue cue)
+    private static float PickPitch(SFXCue cue, float pitchScale)
     {
         float min = Mathf.Min(cue.pitchRange.x, cue.pitchRange.y);
         float max = Mathf.Max(cue.pitchRange.x, cue.pitchRange.y);
-        return Mathf.Max(MinPitch, Random.Range(min, max));
+        return Mathf.Max(MinPitch, Random.Range(min, max) * pitchScale);
     }
 
     private int PickVoice(SFXCue cue, float now)

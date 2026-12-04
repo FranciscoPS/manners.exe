@@ -26,6 +26,7 @@ Shader "Manners/Toon Environment"
         _OutlineFadeEnd ("Distancia a la que el contorno desaparece (m)", Float) = 110
         [Toggle(_OUTLINE_FROM_PIVOT)] _OutlineFromPivot ("Contorno desde el pivote (cajas con aristas duras)", Float) = 0
 
+        [HideInInspector] _OverlayColor ("__overlay", Color) = (0, 0, 0, 0)
         [HideInInspector] _Surface ("__surface", Float) = 0
         [HideInInspector] _Blend ("__blend", Float) = 0
         [HideInInspector] _Cull ("__cull", Float) = 2

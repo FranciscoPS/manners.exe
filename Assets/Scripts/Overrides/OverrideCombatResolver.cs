@@ -127,7 +127,7 @@ public sealed class OverrideCombatResolver
         if (controller != null)
         {
             if (cryo != null && (source == OverrideAttackSource.Laser || secondary))
-                controller.ApplySlow(cryo.slowMultiplier, Mathf.Max(0.3f, cryo.tickInterval));
+                controller.ApplySlow(cryo.slowMultiplier, Mathf.Max(0.3f, cryo.tickInterval), cryo.enemyTint);
             Push(enemy, hitOrigin, knockbackForce);
         }
 

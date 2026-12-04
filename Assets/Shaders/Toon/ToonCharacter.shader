@@ -34,6 +34,7 @@ Shader "Manners/Toon Character"
         [Header(Sombra plana en el suelo)]
         _GroundShadowColor ("Color de la sombra (lo aplica el estilo)", Color) = (0.55, 0.6, 0.78, 1)
 
+        [HideInInspector] _OverlayColor ("__overlay", Color) = (0, 0, 0, 0)
         [HideInInspector] _StencilRef ("__stencil", Float) = 0
         [HideInInspector] _Surface ("__surface", Float) = 0
         [HideInInspector] _Blend ("__blend", Float) = 0

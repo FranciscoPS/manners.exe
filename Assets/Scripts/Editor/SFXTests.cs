@@ -156,6 +156,51 @@ public class SFXTests
     }
 
     [Test]
+    public void PitchScaleMultipliesTheCuePitchAndShortensTheVoice()
+    {
+        SFXVoicePlanner planner = new SFXVoicePlanner(2);
+        SFXCue cue = Cue(1.3f);
+
+        planner.TryStart(cue, 0f, 1.3f, out _, out _, out float pitch);
+
+        Assert.AreEqual(1.3f, pitch, 0.0001f);
+        Assert.AreEqual(1, planner.ActiveVoices(cue, 0.99f));
+        Assert.AreEqual(0, planner.ActiveVoices(cue, 1.01f));
+    }
+
+    [Test]
+    public void HoldRepeatsAreSpreadAcrossTheHoldAndTheLastOneLandsOnTheSelection()
+    {
+        SFXHoldCue hold = new SFXHoldCue(1f, 0f, 0, 3, 1f, 1.3f);
+
+        int[] due = { hold.RepeatsDue(0f), hold.RepeatsDue(0.3f), hold.RepeatsDue(0.34f), hold.RepeatsDue(0.67f), hold.RepeatsDue(1f), hold.RepeatsDue(1.5f) };
+
+        CollectionAssert.AreEqual(new[] { 0, 0, 1, 2, 3, 3 }, due);
+    }
+
+    [Test]
+    public void HoldPitchRisesEvenlyFromTheFirstPlayToTheLastRepeat()
+    {
+        SFXHoldCue hold = new SFXHoldCue(1f, 0f, 0, 3, 1f, 1.3f);
+
+        float[] pitches = { hold.PitchAt(0), hold.PitchAt(1), hold.PitchAt(2), hold.PitchAt(3) };
+
+        Assert.That(pitches, Is.EqualTo(new[] { 1f, 1.1f, 1.2f, 1.3f }).Within(0.0001f));
+    }
+
+    [Test]
+    public void HoldWithoutRepeatsPlaysOnceAtItsFirstPitch()
+    {
+        SFXHoldCue hold = new SFXHoldCue(1f, 0f, 1, 0, 1f, 1.5f);
+
+        int due = hold.RepeatsDue(1f);
+        float pitch = hold.PitchAt(0);
+
+        Assert.AreEqual(0, due);
+        Assert.AreEqual(1f, pitch);
+    }
+
+    [Test]
     public void CueWithoutClipsNeverStarts()
     {
         SFXVoicePlanner planner = new SFXVoicePlanner(4);
@@ -179,6 +224,7 @@ public class SFXTests
             { "holdUpgradeSFX", database.holdUpgradeSFX },
             { "holdChestUpgradeSFX", database.holdChestUpgradeSFX },
             { "completeUpgradeSFX", database.completeUpgradeSFX },
+            { "completeChestUpgradeSFX", database.completeChestUpgradeSFX },
             { "playerMoveSFX", database.playerMoveSFX },
             { "playerDamageSFX", database.playerDamageSFX },
             { "playerDeathSFX", database.playerDeathSFX },
@@ -211,7 +257,7 @@ public class SFXTests
             cues.Add($"{chest.name}.burstSFX", chest.burstSFX);
         }
 
-        Assert.AreEqual(13 + 2 * 4 + 2, cues.Count, "Faltan configs de sobrecarga en producción o en el sandbox.");
+        Assert.AreEqual(14 + 2 * 4 + 2, cues.Count, "Faltan configs de sobrecarga en producción o en el sandbox.");
         foreach (KeyValuePair<string, SFXCue> entry in cues)
         {
             Assert.IsTrue(entry.Value != null && entry.Value.HasClips, $"{entry.Key} no tiene clips.");

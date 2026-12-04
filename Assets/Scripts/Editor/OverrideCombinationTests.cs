@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using DG.Tweening;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,6 +14,11 @@ public class OverrideCombinationTests
 {
     private const BindingFlags InstanceFields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private const BindingFlags StaticFields = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int OverlayColorId = Shader.PropertyToID("_OverlayColor");
+    private static readonly Color HullColor = new Color(0.41f, 0.41f, 0.28f);
+    private static readonly Color MarkingColor = new Color(0.9f, 0.89f, 0.28f);
+    private static readonly Color TurretColor = new Color(0.26f, 0.26f, 0.26f);
     private readonly List<Object> ownedObjects = new List<Object>();
     private readonly List<Action> restoreStatics = new List<Action>();
     private PlayerStatsManager stats;
@@ -302,6 +308,83 @@ public class OverrideCombinationTests
     }
 
     [Test]
+    public void CryoAreaTintsEveryPartOfTheEnemiesItSlowsAndMoreSlowedIsBluer()
+    {
+        var config = Asset<CryoFieldConfig>();
+        config.radius = 5f;
+        config.slowMultiplier = 0.5f;
+        config.tickInterval = 10f;
+        var effect = Component<CryoFieldEffect>();
+        effect.Configure(config);
+        Set(effect, "player", player);
+        Set(effect, "tickTimer", config.tickInterval);
+        EnemyHealth slowed = TintedEnemy(Vector3.forward, out Renderer slowedHull, out Renderer slowedTurret);
+        EnemyHealth resistant = TintedEnemy(Vector3.back, out Renderer resistantHull, out _);
+        resistant.Controller.SetStats(3f, 10f, 0.5f);
+        EnemyHealth frozen = TintedEnemy(Vector3.right * 20f, out Renderer frozenHull, out Renderer frozenTurret);
+        frozen.Controller.ApplySlow(0f, 5f);
+
+        effect.OnUpdate(0.1f);
+        slowed.Controller.OnUpdate(1f);
+        resistant.Controller.OnUpdate(1f);
+        frozen.Controller.OnUpdate(1f);
+
+        Color slowedTint = config.enemyTint.Evaluate(0.5f, 1f);
+        Color resistantTint = config.enemyTint.Evaluate(0.25f, 1f);
+        AssertColor(slowedTint, Overlay(slowedHull, 0));
+        AssertColor(slowedTint, Overlay(slowedHull, 1));
+        AssertColor(slowedTint, Overlay(slowedTurret, 0));
+        AssertColor(resistantTint, Overlay(resistantHull, 0));
+        Assert.IsFalse(Block(slowedHull, 1).HasColor(BaseColorId), "Under the tint every material keeps its own color.");
+        Assert.Less(resistantTint.a, slowedTint.a, "With resistance the area slows less, so it tints less.");
+        Assert.IsTrue(Block(frozenHull, 0).isEmpty && Block(frozenTurret, 0).isEmpty, "EMP's freeze alone must not tint.");
+    }
+
+    [Test]
+    public void DamageFlashLeavesEveryMaterialOfAPartWithItsOwnColor()
+    {
+        var go = GameObject("Flash fixture");
+        Renderer hull = ModelPart(go.transform, "Hull", HullColor, MarkingColor);
+        DamageTween flash = hull.gameObject.AddComponent<DamageTween>();
+        go.SetActive(true);
+
+        flash.TweenFx();
+        DOTween.CompleteAll();
+
+        var rendererWide = new MaterialPropertyBlock();
+        hull.GetPropertyBlock(rendererWide);
+        Assert.IsTrue(rendererWide.isEmpty, "A renderer-wide override paints every material with the first material's color.");
+        Assert.IsTrue(Block(hull, 0).isEmpty && Block(hull, 1).isEmpty);
+    }
+
+    [Test]
+    public void DamageFlashReturnsToTheCryoTintAndLeavingTheAreaRestoresEveryMaterial()
+    {
+        var config = Asset<CryoFieldConfig>();
+        config.radius = 5f;
+        config.slowMultiplier = 0.5f;
+        config.tickInterval = 10f;
+        var effect = Component<CryoFieldEffect>();
+        effect.Configure(config);
+        Set(effect, "player", player);
+        Set(effect, "tickTimer", config.tickInterval);
+        EnemyHealth enemy = TintedEnemy(Vector3.forward, out Renderer hull, out Renderer turret);
+        effect.OnUpdate(0.1f);
+        enemy.Controller.OnUpdate(1f);
+        Color tint = config.enemyTint.Evaluate(0.5f, 1f);
+
+        hull.GetComponent<DamageTween>().TweenFx();
+        DOTween.CompleteAll();
+        MaterialPropertyBlock afterFlash = Block(hull, 1);
+        Set(enemy.Controller, "slowTintEndTime", -1f);
+        enemy.Controller.OnUpdate(1f);
+
+        AssertColor(tint, afterFlash.GetColor(OverlayColorId));
+        Assert.IsFalse(afterFlash.HasColor(BaseColorId), "After the flash the material shows its own color under the tint again.");
+        Assert.IsTrue(Block(hull, 0).isEmpty && Block(hull, 1).isEmpty && Block(turret, 0).isEmpty, "Once the tint fades every material shows its own color again.");
+    }
+
+    [Test]
     public void LaserCarriesFrostAndUsesStrongestExistingControlBonus()
     {
         CryoFieldConfig cryo = ActiveOverride<CryoFieldConfig>();
@@ -548,6 +631,55 @@ public class OverrideCombinationTests
         go.SetActive(true);
         Assert.Contains(enemy, EnemyHealth.ActiveEnemies, "Real OnEnable must register the enemy before area and chain checks.");
         return enemy;
+    }
+
+    private EnemyHealth TintedEnemy(Vector3 position, out Renderer hull, out Renderer turret)
+    {
+        var go = GameObject("Tinted enemy fixture");
+        go.transform.position = position;
+        hull = ModelPart(go.transform, "Hull", HullColor, MarkingColor);
+        hull.gameObject.AddComponent<DamageTween>();
+        turret = ModelPart(go.transform, "Turret", TurretColor);
+        go.AddComponent<EnemyController>();
+        var enemy = go.AddComponent<EnemyHealth>();
+        enemy.SetConfiguration(100f, PoolManager.PoolType.BasicEnemy, null, 0, 0, 0f, 0f, 0, 0, 0f, 0, 0);
+        go.SetActive(true);
+        return enemy;
+    }
+
+    private Renderer ModelPart(Transform parent, string name, params Color[] colors)
+    {
+        var part = new GameObject(name);
+        part.transform.SetParent(parent, false);
+        part.AddComponent<MeshFilter>();
+        var renderer = part.AddComponent<MeshRenderer>();
+        var materials = new Material[colors.Length];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            materials[i] = new Material(Shader.Find("Manners/Toon Character"));
+            materials[i].SetColor(BaseColorId, colors[i]);
+            ownedObjects.Add(materials[i]);
+        }
+
+        renderer.sharedMaterials = materials;
+        return renderer;
+    }
+
+    private static MaterialPropertyBlock Block(Renderer renderer, int materialIndex)
+    {
+        var block = new MaterialPropertyBlock();
+        renderer.GetPropertyBlock(block, materialIndex);
+        return block;
+    }
+
+    private static Color Overlay(Renderer renderer, int materialIndex) => Block(renderer, materialIndex).GetColor(OverlayColorId);
+
+    private static void AssertColor(Color expected, Color actual)
+    {
+        Assert.AreEqual(expected.r, actual.r, 0.002f, "r");
+        Assert.AreEqual(expected.g, actual.g, 0.002f, "g");
+        Assert.AreEqual(expected.b, actual.b, 0.002f, "b");
+        Assert.AreEqual(expected.a, actual.a, 0.002f, "a");
     }
 
     private GameObject GameObject(string name)

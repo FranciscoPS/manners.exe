@@ -12,27 +12,19 @@ public class DamageTween : MonoBehaviour
     [Tooltip("Si está activo, también tiñe los Renderer de los hijos (útil para modelos con varias partes, como la torreta de un tanque). Si no, solo tiñe el Renderer del propio GameObject.")]
     [SerializeField] private bool includeChildRenderers = false;
 
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-    private static readonly int ColorId = Shader.PropertyToID("_Color");
-
-    private GameObject targetObject;
     private SpriteRenderer spriteRenderer;
     private Graphic uiGraphic;
-
-    private Renderer[] renderers;
-    private Color[] rendererOriginalColors;
-    private bool[] rendererHasBaseColor;
-    private bool[] rendererHasColor;
-    private MaterialPropertyBlock propertyBlock;
+    private RendererTint renderers;
 
     private Color originalColor = Color.white;
-    private Color currentColor = Color.white;
+    private Color tint = Color.clear;
+    private float flash;
 
     private Tween damageTween;
     private bool isInitialized = false;
-    private DOGetter<Color> getColor;
-    private DOSetter<Color> setColor;
-    private TweenCallback restoreColors;
+    private DOGetter<float> getFlash;
+    private DOSetter<float> setFlash;
+    private TweenCallback endFlash;
 
     private void Awake()
     {
@@ -47,82 +39,54 @@ public class DamageTween : MonoBehaviour
 
     private void OnDisable()
     {
-        RestoreOriginalColors();
-
         damageTween?.Kill();
+        flash = 0f;
+        tint = Color.clear;
+        ApplyColors();
     }
 
     public void InitializeMaterial()
     {
-        if (targetObject == null)
-        {
-            targetObject = gameObject;
-        }
-
-        if (targetObject == null) return;
         if (isInitialized) return;
 
-        spriteRenderer = targetObject.GetComponent<SpriteRenderer>();
-        uiGraphic = targetObject.GetComponent<Graphic>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        uiGraphic = GetComponent<Graphic>();
 
         if (spriteRenderer == null && uiGraphic == null)
         {
-            renderers = includeChildRenderers
-                ? targetObject.GetComponentsInChildren<Renderer>(true)
-                : new[] { targetObject.GetComponent<Renderer>() };
-
-            rendererHasBaseColor = new bool[renderers.Length];
-            rendererHasColor = new bool[renderers.Length];
-            rendererOriginalColors = new Color[renderers.Length];
-
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                Material shared = renderers[i] != null ? renderers[i].sharedMaterial : null;
-                if (shared == null) continue;
-
-                rendererHasBaseColor[i] = shared.HasProperty(BaseColorId);
-                rendererHasColor[i] = shared.HasProperty(ColorId);
-
-                rendererOriginalColors[i] = rendererHasBaseColor[i] ? shared.GetColor(BaseColorId)
-                    : rendererHasColor[i] ? shared.GetColor(ColorId)
-                    : shared.color;
-            }
-
-            propertyBlock = new MaterialPropertyBlock();
+            renderers = new RendererTint(includeChildRenderers
+                ? GetComponentsInChildren<Renderer>(true)
+                : new[] { GetComponent<Renderer>() });
         }
 
         isInitialized = true;
         CaptureOriginalColor();
     }
 
+    public bool Covers(Renderer target)
+    {
+        if (target == null) return false;
+        return includeChildRenderers ? target.transform.IsChildOf(transform) : target.gameObject == gameObject;
+    }
+
+    public void SetTint(Color value)
+    {
+        if (!isInitialized) InitializeMaterial();
+        tint = value;
+        ApplyColors();
+    }
+
     private void CaptureOriginalColor()
     {
-        if (spriteRenderer != null)
-        {
-            originalColor = spriteRenderer.color;
-            currentColor = originalColor;
-            return;
-        }
-
-        if (uiGraphic != null)
-        {
-            originalColor = uiGraphic.color;
-            currentColor = originalColor;
-            return;
-        }
-
-        originalColor = rendererOriginalColors != null && rendererOriginalColors.Length > 0
-            ? rendererOriginalColors[0]
-            : Color.white;
-
-        currentColor = originalColor;
+        if (spriteRenderer != null) originalColor = spriteRenderer.color;
+        else if (uiGraphic != null) originalColor = uiGraphic.color;
     }
 
     public void TweenFx()
     {
         if (!isInitialized) InitializeMaterial();
 
-        if (spriteRenderer == null && uiGraphic == null && (renderers == null || renderers.Length == 0))
+        if (spriteRenderer == null && uiGraphic == null && (renderers == null || renderers.IsEmpty))
             return;
 
         if (damageTween != null && damageTween.IsActive() && damageTween.IsPlaying())
@@ -130,99 +94,53 @@ public class DamageTween : MonoBehaviour
 
         damageTween?.Kill(true);
 
-        if (getColor == null)
+        if (getFlash == null)
         {
-            getColor = GetCurrentColor;
-            setColor = SetTargetColor;
-            restoreColors = RestoreIfAlive;
+            getFlash = GetFlash;
+            setFlash = SetFlash;
+            endFlash = EndFlashIfAlive;
         }
 
         float adjustedTweenTime = tweenTime / Mathf.Max(1, tweenLoops);
 
-        damageTween = DOTween.To(getColor, setColor, damageColor, adjustedTweenTime)
+        damageTween = DOTween.To(getFlash, setFlash, 1f, adjustedTweenTime)
             .SetLoops(tweenLoops, LoopType.Yoyo)
-            .OnComplete(restoreColors);
+            .OnComplete(endFlash);
     }
 
-    private Color GetCurrentColor()
+    private float GetFlash()
     {
-        return currentColor;
+        return flash;
     }
 
-    private void RestoreIfAlive()
+    private void SetFlash(float value)
     {
-        if (this != null)
-        {
-            RestoreOriginalColors();
-        }
+        flash = value;
+        ApplyColors();
     }
 
-    private void SetTargetColor(Color color)
+    private void EndFlashIfAlive()
     {
-        currentColor = color;
+        if (this == null) return;
 
+        flash = 0f;
+        ApplyColors();
+    }
+
+    private void ApplyColors()
+    {
         if (spriteRenderer != null)
         {
-            spriteRenderer.color = color;
+            spriteRenderer.color = RendererTint.Compose(originalColor, tint, damageColor, flash);
             return;
         }
 
         if (uiGraphic != null)
         {
-            uiGraphic.color = color;
+            uiGraphic.color = RendererTint.Compose(originalColor, tint, damageColor, flash);
             return;
         }
 
-        ApplyColorToRenderers(color);
-    }
-
-    private void ApplyColorToRenderers(Color color)
-    {
-        if (renderers == null) return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            Renderer r = renderers[i];
-            if (r == null) continue;
-
-            r.GetPropertyBlock(propertyBlock);
-
-            if (rendererHasBaseColor[i]) propertyBlock.SetColor(BaseColorId, color);
-            if (rendererHasColor[i]) propertyBlock.SetColor(ColorId, color);
-
-            r.SetPropertyBlock(propertyBlock);
-        }
-    }
-
-    private void RestoreOriginalColors()
-    {
-        currentColor = originalColor;
-
-        if (spriteRenderer != null)
-        {
-            spriteRenderer.color = originalColor;
-            return;
-        }
-
-        if (uiGraphic != null)
-        {
-            uiGraphic.color = originalColor;
-            return;
-        }
-
-        if (renderers == null) return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            Renderer r = renderers[i];
-            if (r == null) continue;
-
-            r.GetPropertyBlock(propertyBlock);
-
-            if (rendererHasBaseColor[i]) propertyBlock.SetColor(BaseColorId, rendererOriginalColors[i]);
-            if (rendererHasColor[i]) propertyBlock.SetColor(ColorId, rendererOriginalColors[i]);
-
-            r.SetPropertyBlock(propertyBlock);
-        }
+        renderers?.Apply(tint, damageColor, flash);
     }
 }

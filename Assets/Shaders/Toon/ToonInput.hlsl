@@ -13,6 +13,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _OutlineColor;
     half4 _RimColor;
     half4 _GroundShadowColor;
+    half4 _OverlayColor;
     half _ShadeThreshold;
     half _ShadeSoftness;
     half _LightColorInfluence;

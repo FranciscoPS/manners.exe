@@ -27,6 +27,10 @@ public class CryoFieldConfig : OverrideEffectConfig
     [Tooltip("Color de la esfera de prueba generada por código. Está centrada exactamente en el origen del jugador (sin offset vertical). Solo se usa si 'Visual Prefab Override' está vacío.")]
     public Color visualColor = new Color(0.4f, 0.85f, 1f, 0.35f);
 
+    [Header("Tinte de los enemigos")]
+    [Tooltip("Tiñe a los enemigos que frena el área, y también a los que frena la escarcha que llevan el láser o las explosiones: cuanto más se frenan, más a la derecha del degradado. Con la resistencia del overtime se frenan menos y se tiñen menos.")]
+    public SlowTint enemyTint = new SlowTint();
+
     [Header("Audio")]
     [Tooltip("Suena una vez, al activarse la sobrecarga.")]
     public SFXCue activationSFX = new SFXCue(1f, 0f, 1);

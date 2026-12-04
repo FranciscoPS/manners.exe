@@ -10,12 +10,14 @@ public class SFXDatabase : ScriptableObject
     public SFXCue clickSFX = new SFXCue(0.8f, 0.05f, 2);
 
     [Header("Mejoras")]
-    [Tooltip("Al empezar a mantener pulsada una tarjeta de mejora al subir de nivel o en la tienda. Si se suelta antes de completarla se corta; al completarla termina de sonar.")]
-    public SFXCue holdUpgradeSFX = new SFXCue(0.7f, 0f, 1);
-    [Tooltip("Al empezar a mantener pulsada la tarjeta del objeto de un cofre. Si se suelta antes de completarla se corta; al completarla termina de sonar.")]
-    public SFXCue holdChestUpgradeSFX = new SFXCue(0.7f, 0f, 1);
-    [Tooltip("Al completar la selección de una mejora o del objeto de un cofre.")]
-    public SFXCue completeUpgradeSFX = new SFXCue(0.8f, 0.05f, 2);
+    [Tooltip("Mientras se mantiene pulsada una tarjeta de mejora al subir de nivel o en la tienda: suena al empezar y vuelve a sonar las veces de 'Repeats', con el tono de 'Pitch Ramp'. Si se suelta antes de completarla se corta; al completarla termina de sonar.")]
+    public SFXHoldCue holdUpgradeSFX = new SFXHoldCue(0.8f, 0f, 4, 3, 1f, 1.3f);
+    [Tooltip("Mientras se mantiene pulsada la tarjeta del objeto de un cofre: suena al empezar y vuelve a sonar las veces de 'Repeats', con el tono de 'Pitch Ramp'. Si se suelta antes de completarla se corta; al completarla termina de sonar.")]
+    public SFXHoldCue holdChestUpgradeSFX = new SFXHoldCue(0.7f, 0f, 1, 0, 1f, 1f);
+    [Tooltip("Al completar la selección de una mejora al subir de nivel o en la tienda.")]
+    public SFXCue completeUpgradeSFX = new SFXCue(0.8f, 0.05f, 3);
+    [Tooltip("Al completar la selección del objeto de un cofre.")]
+    public SFXCue completeChestUpgradeSFX = new SFXCue(0.8f, 0.05f, 2);
     [Tooltip("Segundos del fundido con el que se corta el sonido de mantener pulsada una tarjeta cuando se suelta antes de completarla.")]
     [Min(0f)] public float holdSFXFadeOut = 0.12f;
     public AudioClip levelUpSFX;

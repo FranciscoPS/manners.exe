@@ -38,10 +38,15 @@ public sealed class SFXPlayer : MonoBehaviour
 
     public static SFXHandle Play(SFXCue cue)
     {
+        return Play(cue, 1f);
+    }
+
+    public static SFXHandle Play(SFXCue cue, float pitchScale)
+    {
         if (cue == null || !cue.HasClips) return default;
 
         EnsureExists();
-        return instance != null ? instance.PlayCue(cue) : default;
+        return instance != null ? instance.PlayCue(cue, pitchScale) : default;
     }
 
     public static void Stop(SFXHandle handle, float fadeSeconds = 0f)
@@ -92,9 +97,9 @@ public sealed class SFXPlayer : MonoBehaviour
 
     private float SFXVolume => MusicManager.Instance != null ? MusicManager.Instance.GetSFXVolume() : savedSFXVolume;
 
-    private SFXHandle PlayCue(SFXCue cue)
+    private SFXHandle PlayCue(SFXCue cue, float pitchScale)
     {
-        if (!planner.TryStart(cue, Time.unscaledTime, out int voice, out int clip, out float pitch)) return default;
+        if (!planner.TryStart(cue, Time.unscaledTime, pitchScale, out int voice, out int clip, out float pitch)) return default;
 
         AudioSource source = sources[voice];
         source.DOKill();

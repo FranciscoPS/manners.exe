@@ -142,7 +142,7 @@ public class CryoFieldEffect : MonoBehaviour, IOverrideEffect, IUpdateable
 
             EnemyController controller = enemy.Controller;
             if (controller != null)
-                controller.ApplySlow(Config.slowMultiplier, SlowRefreshWindow);
+                controller.ApplySlow(Config.slowMultiplier, SlowRefreshWindow, Config.enemyTint);
 
             if (applyDamageThisFrame)
             {

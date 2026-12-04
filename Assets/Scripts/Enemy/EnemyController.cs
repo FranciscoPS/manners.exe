@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class EnemyController : MonoBehaviour, IUpdateable, IFixedUpdateable
 {
+    private const float TintStep = 1f / 255f;
+
     [Header("Visuals")]
     [SerializeField] private Transform visual1;
     [SerializeField] private Transform visual2;
@@ -37,6 +40,14 @@ public class EnemyController : MonoBehaviour, IUpdateable, IFixedUpdateable
     private float slowEndTime = -1f;
     private float controlResistance = 0f;
 
+    private SlowTint slowTint;
+    private float slowTintEndTime = -1f;
+    private float slowTintStrength;
+    private float slowTintPresence;
+    private Color slowTintColor = Color.clear;
+    private DamageTween[] tintFlashParts;
+    private RendererTint tintPlainParts;
+
     [Header("Movement")]
     [Tooltip("Distancia a la que el enemigo se detiene alrededor del jugador. Evita que todos converjan en el mismo punto.")]
     [SerializeField] private float attackRadius = 1.5f;
@@ -70,12 +81,19 @@ public class EnemyController : MonoBehaviour, IUpdateable, IFixedUpdateable
 
     public void SetSeparation(Vector3 value) => separation = value;
 
-    public void ApplySlow(float multiplier, float duration)
+    public void ApplySlow(float multiplier, float duration, SlowTint tint = null)
     {
         float resistance = ControlResistance;
         if (resistance >= 1f) return;
         float resisted = Mathf.Lerp(Mathf.Clamp01(multiplier), 1f, resistance);
         float resistedDuration = duration * (1f - resistance);
+
+        if (tint != null)
+        {
+            slowTint = tint;
+            slowTintEndTime = Mathf.Max(slowTintEndTime, Time.time + resistedDuration);
+        }
+
         bool strongerSlowStillActive = Time.time < slowEndTime && slowMultiplier < resisted;
 
         if (strongerSlowStillActive) return;
@@ -87,6 +105,33 @@ public class EnemyController : MonoBehaviour, IUpdateable, IFixedUpdateable
     private float CurrentSpeedMultiplier()
     {
         return Time.time < slowEndTime ? slowMultiplier : 1f;
+    }
+
+    private void UpdateSlowTint(float deltaTime)
+    {
+        bool tinted = Time.time < slowTintEndTime;
+        if (tinted) slowTintStrength = 1f - CurrentSpeedMultiplier();
+
+        slowTintPresence = slowTint.StepPresence(slowTintPresence, tinted, deltaTime);
+        ShowSlowTint(slowTint.Evaluate(slowTintStrength, slowTintPresence));
+
+        if (!tinted && slowTintPresence <= 0f) slowTint = null;
+    }
+
+    private void ShowSlowTint(Color tint)
+    {
+        bool visible = tint.a > 0f;
+        bool unchanged = visible == slowTintColor.a > 0f
+            && Mathf.Abs(tint.r - slowTintColor.r) < TintStep
+            && Mathf.Abs(tint.g - slowTintColor.g) < TintStep
+            && Mathf.Abs(tint.b - slowTintColor.b) < TintStep
+            && Mathf.Abs(tint.a - slowTintColor.a) < TintStep;
+        if (unchanged) return;
+
+        slowTintColor = tint;
+        for (int i = 0; i < tintFlashParts.Length; i++)
+            tintFlashParts[i].SetTint(tint);
+        tintPlainParts.Apply(tint);
     }
 
     public void SetStats(float newMoveSpeed, float newContactDamage, float newControlResistance)
@@ -126,6 +171,27 @@ public class EnemyController : MonoBehaviour, IUpdateable, IFixedUpdateable
             rb.freezeRotation = true;
             rb.isKinematic = false;
         }
+
+        tintFlashParts = GetComponentsInChildren<DamageTween>(true);
+        tintPlainParts = new RendererTint(PartsWithoutFlash());
+    }
+
+    private Renderer[] PartsWithoutFlash()
+    {
+        Renderer[] parts = GetComponentsInChildren<Renderer>(true);
+        var plain = new List<Renderer>(parts.Length);
+        foreach (Renderer part in parts)
+        {
+            if (!(part is MeshRenderer) && !(part is SkinnedMeshRenderer)) continue;
+
+            bool flashes = false;
+            for (int i = 0; i < tintFlashParts.Length && !flashes; i++)
+                flashes = tintFlashParts[i].Covers(part);
+
+            if (!flashes) plain.Add(part);
+        }
+
+        return plain.ToArray();
     }
 
     private void OnEnable()
@@ -141,6 +207,12 @@ public class EnemyController : MonoBehaviour, IUpdateable, IFixedUpdateable
 
         slowMultiplier = 1f;
         slowEndTime = -1f;
+
+        slowTint = null;
+        slowTintEndTime = -1f;
+        slowTintStrength = 0f;
+        slowTintPresence = 0f;
+        slowTintColor = Color.clear;
 
         isDetouring       = false;
         stuckTimer        = 0f;
@@ -179,11 +251,13 @@ public class EnemyController : MonoBehaviour, IUpdateable, IFixedUpdateable
         }
 
         EnemySeparationManager.Unregister(this);
+        tintPlainParts?.Clear();
     }
 
     public void OnUpdate(float deltaTime)
     {
         if (deltaTime <= 0f) return;
+        if (slowTint != null) UpdateSlowTint(deltaTime);
         if (player == null)
         {
             player = GameObject.FindGameObjectWithTag("Player")?.transform;

@@ -52,7 +52,7 @@ half4 ToonFragment(Varyings input) : SV_Target
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
     half4 baseTex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
-    half3 albedo = baseTex.rgb * _BaseColor.rgb;
+    half3 albedo = lerp(baseTex.rgb * _BaseColor.rgb, _OverlayColor.rgb, _OverlayColor.a);
     half3 normalWS = normalize(input.normalWS);
 
     #if defined(_RECEIVE_SHADOWS_OFF)

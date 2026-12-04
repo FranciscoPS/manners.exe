@@ -158,7 +158,7 @@ public class UpgradeButton : MonoBehaviour
         if (holdToSelectButton != null && assignedUpgrade != null)
         {
             holdToSelectButton.SetPremiumStyle(assignedUpgrade.isPremium);
-            holdToSelectButton.SetHoldSound(SFXDatabase.Instance.holdUpgradeSFX);
+            holdToSelectButton.SetSounds(SFXDatabase.Instance.holdUpgradeSFX, SFXDatabase.Instance.completeUpgradeSFX);
         }
     }
 
@@ -213,7 +213,7 @@ public class UpgradeButton : MonoBehaviour
         if (holdToSelectButton != null)
         {
             holdToSelectButton.SetPremiumStyle(true);
-            holdToSelectButton.SetHoldSound(SFXDatabase.Instance.holdChestUpgradeSFX);
+            holdToSelectButton.SetSounds(SFXDatabase.Instance.holdChestUpgradeSFX, SFXDatabase.Instance.completeChestUpgradeSFX);
         }
     }
 

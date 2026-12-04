@@ -560,8 +560,43 @@ public static class SandboxDiffTool
             case SerializedPropertyType.Vector2Int: return a.vector2IntValue != b.vector2IntValue;
             case SerializedPropertyType.Vector3Int: return a.vector3IntValue != b.vector3IntValue;
             case SerializedPropertyType.AnimationCurve: return CurvesDiffer(a.animationCurveValue, b.animationCurveValue);
+            case SerializedPropertyType.Gradient: return GradientsDiffer(a.gradientValue, b.gradientValue);
             default: return false;
         }
+    }
+
+    private static bool GradientsDiffer(Gradient a, Gradient b)
+    {
+        if (a == null || b == null) return a != b;
+        if (a.mode != b.mode || a.colorKeys.Length != b.colorKeys.Length || a.alphaKeys.Length != b.alphaKeys.Length) return true;
+
+        GradientColorKey[] colorsA = a.colorKeys;
+        GradientColorKey[] colorsB = b.colorKeys;
+        for (int i = 0; i < colorsA.Length; i++)
+            if (!Mathf.Approximately(colorsA[i].time, colorsB[i].time) || colorsA[i].color != colorsB[i].color)
+                return true;
+
+        GradientAlphaKey[] alphasA = a.alphaKeys;
+        GradientAlphaKey[] alphasB = b.alphaKeys;
+        for (int i = 0; i < alphasA.Length; i++)
+            if (!Mathf.Approximately(alphasA[i].time, alphasB[i].time) || !Mathf.Approximately(alphasA[i].alpha, alphasB[i].alpha))
+                return true;
+
+        return false;
+    }
+
+    private static string FormatGradient(Gradient gradient)
+    {
+        if (gradient == null) return "degradado vacío";
+
+        StringBuilder text = new StringBuilder("degradado");
+        foreach (GradientColorKey key in gradient.colorKeys)
+            text.Append(' ').Append(key.time.ToString("0.##")).Append(":#").Append(ColorUtility.ToHtmlStringRGB(key.color));
+        text.Append(" · alfa");
+        foreach (GradientAlphaKey key in gradient.alphaKeys)
+            text.Append(' ').Append(key.time.ToString("0.##")).Append(':').Append(key.alpha.ToString("0.##"));
+
+        return text.ToString();
     }
 
     private static bool CurvesDiffer(AnimationCurve a, AnimationCurve b)
@@ -613,6 +648,7 @@ public static class SandboxDiffTool
             case SerializedPropertyType.Vector2Int: return p.vector2IntValue.ToString();
             case SerializedPropertyType.Vector3Int: return p.vector3IntValue.ToString();
             case SerializedPropertyType.AnimationCurve: return FormatCurve(p.animationCurveValue);
+            case SerializedPropertyType.Gradient: return FormatGradient(p.gradientValue);
             default: return "?";
         }
     }

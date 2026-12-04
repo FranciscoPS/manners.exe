@@ -24,8 +24,10 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
     private float holdTimer = 0f;
     private Button button;
     private bool isPremiumStyle;
-    private SFXCue holdSound;
+    private SFXHoldCue holdSound;
+    private SFXCue completeSound;
     private SFXHandle holdVoice;
+    private int holdRepeatsPlayed;
 
     public System.Action OnHoldComplete;
 
@@ -65,10 +67,14 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
         }
     }
 
-    public void SetHoldSound(SFXCue cue)
+    public void SetSounds(SFXHoldCue hold, SFXCue complete)
     {
-        holdSound = cue;
+        holdSound = hold;
+        completeSound = complete;
     }
+
+    private SFXHoldCue HoldSound => holdSound ?? SFXDatabase.Instance.holdUpgradeSFX;
+    private SFXCue CompleteSound => completeSound ?? SFXDatabase.Instance.completeUpgradeSFX;
 
     public bool IsActive => isActiveAndEnabled;
     private void OnEnable() => UpdateManager.Instance?.Register(this);
@@ -93,11 +99,24 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
                 }
             }
 
+            int repeatsDue = HoldSound.RepeatsDue(holdTimer / holdDuration);
+            if (repeatsDue > holdRepeatsPlayed)
+            {
+                holdRepeatsPlayed = repeatsDue;
+                PlayHoldSound();
+            }
+
             if (holdTimer >= holdDuration)
             {
                 CompleteHold();
             }
         }
+    }
+
+    private void PlayHoldSound()
+    {
+        SFXHoldCue sound = HoldSound;
+        holdVoice = SFXPlayer.Play(sound, sound.PitchAt(holdRepeatsPlayed));
     }
 
     private void StopHoldSound()
@@ -122,8 +141,9 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
             fillOverlayImage.color = isPremiumStyle ? premiumFillColor : normalFillColor;
         }
 
+        holdRepeatsPlayed = 0;
         StopHoldSound();
-        holdVoice = SFXPlayer.Play(holdSound ?? SFXDatabase.Instance.holdUpgradeSFX);
+        PlayHoldSound();
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -141,7 +161,7 @@ public class HoldToSelectButton : MonoBehaviour, IUpdateable, IPointerDownHandle
         isHolding = false;
 
         holdVoice = default;
-        SFXPlayer.Play(SFXDatabase.Instance.completeUpgradeSFX);
+        SFXPlayer.Play(CompleteSound);
 
         OnHoldComplete?.Invoke();
 
