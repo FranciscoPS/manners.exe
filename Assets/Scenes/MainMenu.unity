@@ -72669,30 +72669,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c039ab148b3a62a4ab4b1ae992b7df25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MusicManager
-  menuMusic: {fileID: 8300000, guid: 7f25f5c293a36434a9d8cc0ee382e145, type: 3}
+  menuIntroClip: {fileID: 8300000, guid: 49ace207e46f71d3360fc5cb0c186d13, type: 3}
+  menuMusic: {fileID: 8300000, guid: b6e0a79b48785d74e2fad98e31488842, type: 3}
   sceneMusicConfigs:
   - sceneIndex: 1
-    clipFolder: Assets/Music/TrejoMusic/Ciudad
-    introClip: {fileID: 8300000, guid: c422bafbf743c624e895f2fb4abed1cd, type: 3}
+    clipFolder: Assets/Music/TrejoMusic/CiudadV2
+    introClip: {fileID: 8300000, guid: 8e416c15058aa90f475f0dff4c7253c4, type: 3}
     loopSections:
-    - loopClip: {fileID: 8300000, guid: 359eef496d7e12d4a83d92b1f1e21d3f, type: 3}
-      bridgeClip: {fileID: 8300000, guid: 30fa663e7ba7fcf48930c96b16be4164, type: 3}
+    - loopClip: {fileID: 8300000, guid: 4d26df48a3eb101da9abd67fdaebda77, type: 3}
+      bridgeClip: {fileID: 8300000, guid: 5ebafae0fa42edd685cac82f0705bc40, type: 3}
       repeatCount: 0
       startAtSeconds: 0
-    - loopClip: {fileID: 8300000, guid: 6cd4e61e2d3684044ba60688cd4e85e3, type: 3}
-      bridgeClip: {fileID: 8300000, guid: 923bcb7fcb5e5a94e948a4e6aa51715f, type: 3}
+    - loopClip: {fileID: 8300000, guid: 9c47801c87204fb38a69890c3b7dffda, type: 3}
+      bridgeClip: {fileID: 8300000, guid: 8909c03d715a72fa395892bc0db68813, type: 3}
       repeatCount: 0
       startAtSeconds: 0
-    - loopClip: {fileID: 8300000, guid: 7deb0ff04c2d6ed4a9e8e642c65eb6ab, type: 3}
-      bridgeClip: {fileID: 8300000, guid: 87b6051ba71fc4785b554cf4e17d2523, type: 3}
+    - loopClip: {fileID: 8300000, guid: 40b49c7fc02164b2a29b3b23f39471df, type: 3}
+      bridgeClip: {fileID: 8300000, guid: e2413b2e708c001ceda464d474cb36c5, type: 3}
       repeatCount: 0
       startAtSeconds: 0
-    - loopClip: {fileID: 8300000, guid: e90abab0aec254cadaea243e14efbc4c, type: 3}
+    - loopClip: {fileID: 8300000, guid: 6ace4ad377b17a7ffa2bd63ec66e86d7, type: 3}
       bridgeClip: {fileID: 0}
       repeatCount: 0
       startAtSeconds: 0
-    overtimeBridgeClip: {fileID: 8300000, guid: ead9fd8097e234c8193d2c83b2f880f7, type: 3}
-    overtimeLoopClip: {fileID: 8300000, guid: 3160260cd312c4f84bf719a6b8238210, type: 3}
+    overtimeBridgeClip: {fileID: 8300000, guid: 4dd689b67b7d7a72d76531198735bb5d, type: 3}
+    overtimeLoopClip: {fileID: 8300000, guid: 13ffdae41a4f6f0aa6ac9c6f33dc627e, type: 3}
     loopClip: {fileID: 0}
   - sceneIndex: 2
     clipFolder: Assets/Music/TrejoMusic/Desierto
@@ -72714,33 +72715,31 @@ MonoBehaviour:
     overtimeLoopClip: {fileID: 0}
     loopClip: {fileID: 0}
   - sceneIndex: 3
-    clipFolder: Assets/Music/TrejoMusic/Ciudad
-    introClip: {fileID: 8300000, guid: c422bafbf743c624e895f2fb4abed1cd, type: 3}
+    clipFolder: Assets/Music/TrejoMusic/CiudadV2
+    introClip: {fileID: 8300000, guid: 8e416c15058aa90f475f0dff4c7253c4, type: 3}
     loopSections:
-    - loopClip: {fileID: 8300000, guid: 359eef496d7e12d4a83d92b1f1e21d3f, type: 3}
-      bridgeClip: {fileID: 8300000, guid: 30fa663e7ba7fcf48930c96b16be4164, type: 3}
+    - loopClip: {fileID: 8300000, guid: 4d26df48a3eb101da9abd67fdaebda77, type: 3}
+      bridgeClip: {fileID: 8300000, guid: 5ebafae0fa42edd685cac82f0705bc40, type: 3}
       repeatCount: 0
       startAtSeconds: 0
-    - loopClip: {fileID: 8300000, guid: 6cd4e61e2d3684044ba60688cd4e85e3, type: 3}
-      bridgeClip: {fileID: 8300000, guid: 923bcb7fcb5e5a94e948a4e6aa51715f, type: 3}
+    - loopClip: {fileID: 8300000, guid: 9c47801c87204fb38a69890c3b7dffda, type: 3}
+      bridgeClip: {fileID: 8300000, guid: 8909c03d715a72fa395892bc0db68813, type: 3}
       repeatCount: 0
       startAtSeconds: 0
-    - loopClip: {fileID: 8300000, guid: 7deb0ff04c2d6ed4a9e8e642c65eb6ab, type: 3}
-      bridgeClip: {fileID: 8300000, guid: 87b6051ba71fc4785b554cf4e17d2523, type: 3}
+    - loopClip: {fileID: 8300000, guid: 40b49c7fc02164b2a29b3b23f39471df, type: 3}
+      bridgeClip: {fileID: 8300000, guid: e2413b2e708c001ceda464d474cb36c5, type: 3}
       repeatCount: 0
       startAtSeconds: 0
-    - loopClip: {fileID: 8300000, guid: e90abab0aec254cadaea243e14efbc4c, type: 3}
+    - loopClip: {fileID: 8300000, guid: 6ace4ad377b17a7ffa2bd63ec66e86d7, type: 3}
       bridgeClip: {fileID: 0}
       repeatCount: 0
       startAtSeconds: 0
-    overtimeBridgeClip: {fileID: 8300000, guid: ead9fd8097e234c8193d2c83b2f880f7, type: 3}
-    overtimeLoopClip: {fileID: 8300000, guid: 3160260cd312c4f84bf719a6b8238210, type: 3}
+    overtimeBridgeClip: {fileID: 8300000, guid: 4dd689b67b7d7a72d76531198735bb5d, type: 3}
+    overtimeLoopClip: {fileID: 8300000, guid: 13ffdae41a4f6f0aa6ac9c6f33dc627e, type: 3}
     loopClip: {fileID: 0}
   musicVolume: 0.5
   playOnAwake: 1
   sfxVolume: 0.8
-  hoverSFX: {fileID: 8300000, guid: 246c55d771c91f14f996a19a6586c70a, type: 3}
-  clickSFX: {fileID: 8300000, guid: df20acfb2d7949443b4e9b7ab482ec7e, type: 3}
   reducedVolumeMultiplier: 0.3
   volumeFadeDuration: 0.5
   mainMenuSceneIndex: 0

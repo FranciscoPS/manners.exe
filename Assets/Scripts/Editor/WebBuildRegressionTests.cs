@@ -31,6 +31,7 @@ public class WebBuildRegressionTests
     [TearDown]
     public void TearDown()
     {
+        Invoke("StopMenuMusic");
         manager.StopMusic();
         Object.DestroyImmediate(root);
         ClockInstance.SetValue(null, previousClock);
@@ -162,6 +163,71 @@ public class WebBuildRegressionTests
     }
 
     [Test]
+    public void WebMenuPlaysIntroOnceThenLoopsMenuMusicOnOneSource()
+    {
+        var intro = Clip("menu intro", 2);
+        var loop = Clip("menu loop", 3);
+        Set("menuIntroClip", intro);
+        Set("menuMusic", loop);
+        var routine = new Routine((IEnumerator)Invoke("WebMenuMusicRoutine"));
+
+        Assert.That(routine.Step(), Is.True);
+        Assert.That(MenuSource.clip, Is.SameAs(intro));
+        Assert.That(MenuSource.loop, Is.False);
+        Elapse(2.1);
+        Assert.That(routine.Step(), Is.False);
+        Assert.That(MenuSource.clip, Is.SameAs(loop));
+        Assert.That(MenuSource.loop, Is.True);
+        Assert.That(Get<AudioSource>("menuIntroSource").clip, Is.Null);
+    }
+
+    [Test]
+    public void DesktopMenuSchedulesTheLoopForWhenTheIntroEnds()
+    {
+        var intro = Clip("menu intro", 0.3f);
+        var loop = Clip("menu loop", 3);
+        Set("menuIntroClip", intro);
+        Set("menuMusic", loop);
+        var routine = new Routine((IEnumerator)Invoke("MenuMusicRoutine"));
+
+        Assert.That(routine.Step(), Is.False);
+
+        Assert.That(Get<AudioSource>("menuIntroSource").clip, Is.SameAs(intro));
+        Assert.That(Get<AudioSource>("menuIntroSource").loop, Is.False);
+        Assert.That(MenuSource.clip, Is.SameAs(loop));
+        Assert.That(MenuSource.loop, Is.True);
+        Assert.That(Get<double>("menuLoopStartDsp") - AudioSettings.dspTime, Is.EqualTo(0.3).Within(0.05));
+    }
+
+    [Test]
+    public void MenuMusicIsNotRestartedWhileItIsAlreadyActive()
+    {
+        Set("menuIntroClip", Clip("menu intro", 2));
+        Set("menuMusic", Clip("menu loop", 3));
+        manager.PlayMenuMusic();
+        Get<AudioSource>("menuIntroSource").clip = null;
+        MenuSource.clip = null;
+
+        manager.PlayMenuMusic();
+
+        Assert.That(Get<AudioSource>("menuIntroSource").clip, Is.Null);
+        Assert.That(MenuSource.clip, Is.Null);
+    }
+
+    [Test]
+    public void FadingOutBeforeTheScheduledMenuLoopStartsCancelsIt()
+    {
+        Set("menuIntroClip", Clip("menu intro", 0.3f));
+        Set("menuMusic", Clip("menu loop", 3));
+        new Routine((IEnumerator)Invoke("MenuMusicRoutine")).Step();
+
+        manager.FadeOutMenuMusic(1f);
+
+        Assert.That(Get<double>("menuLoopStartDsp"), Is.EqualTo(0d));
+        Assert.That(MenuSource.isPlaying, Is.False);
+    }
+
+    [Test]
     public void AllEnemyVariantsHaveRenderersWithoutPrematureLodCulling()
     {
         int count = 0;
@@ -177,13 +243,15 @@ public class WebBuildRegressionTests
     }
 
     private AudioSource Source => Get<AudioSource>("loopSource");
+    private AudioSource MenuSource => Get<AudioSource>("menuSource");
     private T Get<T>(string name) => (T)typeof(MusicManager).GetField(name, Private).GetValue(manager);
+    private void Set(string name, object value) => typeof(MusicManager).GetField(name, Private).SetValue(manager, value);
     private object Invoke(string name, params object[] args) => typeof(MusicManager).GetMethod(name, Private).Invoke(manager, args);
     private void Elapse(double seconds) => typeof(MusicManager).GetField("webClipStartDsp", Private).SetValue(manager, AudioSettings.dspTime - seconds);
 
-    private AudioClip Clip(string name, int seconds)
+    private AudioClip Clip(string name, float seconds)
     {
-        var clip = AudioClip.Create(name, 44100 * seconds, 1, 44100, false);
+        var clip = AudioClip.Create(name, Mathf.RoundToInt(44100 * seconds), 1, 44100, false);
         clips.Add(clip);
         return clip;
     }

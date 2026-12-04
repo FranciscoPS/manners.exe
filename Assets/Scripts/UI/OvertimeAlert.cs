@@ -9,8 +9,10 @@ public class OvertimeAlert : MonoBehaviour
     private static bool isQuitting = false;
 
     [Header("Duración")]
-    [Tooltip("Cuánto dura todo el aviso (texto, parpadeo y audio) en segundos.")]
+    [Tooltip("Cuánto duran el texto y el parpadeo rojo del aviso, en segundos.")]
     [SerializeField] private float alertDuration = 2.5f;
+    [Tooltip("Cuánto suena la alarma en segundos, contando su fade out. Es independiente del texto y el parpadeo, así que puede durar más que ellos.")]
+    [SerializeField] private float audioDuration = 4f;
 
     [Header("Texto")]
     [Tooltip("Veces por segundo que pulsa el texto (grande/pequeño).")]
@@ -103,11 +105,12 @@ public class OvertimeAlert : MonoBehaviour
 
     private IEnumerator AlertRoutine()
     {
-
         AudioClip clip = SFXDatabase.Instance != null ? SFXDatabase.Instance.overtimeAlertSFX : null;
         float targetVolume = SFXDatabase.Instance != null ? SFXDatabase.Instance.overtimeAlertVolume : 0.9f;
+        bool audioActive = clip != null && audioSource != null;
+        bool visualsActive = true;
 
-        if (clip != null && audioSource != null)
+        if (audioActive)
         {
             audioSource.clip = clip;
             audioSource.volume = 0f;
@@ -115,55 +118,67 @@ public class OvertimeAlert : MonoBehaviour
         }
 
         if (text != null)
-        {
-
             textRect.gameObject.SetActive(true);
-        }
 
         float elapsed = 0f;
-        float fadeOutStart = Mathf.Max(0f, alertDuration - audioFadeOut);
 
-        while (elapsed < alertDuration)
+        while (visualsActive || audioActive)
         {
-            float dt = Time.unscaledDeltaTime;
-            elapsed += dt;
+            elapsed += Time.unscaledDeltaTime;
 
-            if (textRect != null)
+            if (visualsActive)
             {
-                float tp = (Mathf.Sin(elapsed * textPulseFrequency * Mathf.PI * 2f) + 1f) * 0.5f;
-                float scale = Mathf.Lerp(textPulseMinScale, textPulseMaxScale, tp);
-                textRect.localScale = new Vector3(scale, scale, 1f);
-            }
-
-            if (flashImage != null)
-            {
-                float tf = (Mathf.Sin(elapsed * flashFrequency * Mathf.PI * 2f) + 1f) * 0.5f;
-                float a = tf * flashMaxAlpha;
-                flashImage.color = new Color(flashColor.r, flashColor.g, flashColor.b, a);
-            }
-
-            if (clip != null && audioSource != null)
-            {
-                float vol;
-                if (elapsed < audioFadeIn)
-                    vol = Mathf.Lerp(0f, targetVolume, elapsed / Mathf.Max(0.0001f, audioFadeIn));
-                else if (elapsed > fadeOutStart)
-                    vol = Mathf.Lerp(targetVolume, 0f, (elapsed - fadeOutStart) / Mathf.Max(0.0001f, audioFadeOut));
+                visualsActive = elapsed < alertDuration;
+                if (visualsActive)
+                    AnimateVisuals(elapsed);
                 else
-                    vol = targetVolume;
-
-                audioSource.volume = vol;
+                    HideVisuals();
             }
 
-            yield return null;
+            if (audioActive)
+            {
+                audioActive = elapsed < audioDuration;
+                if (audioActive)
+                    audioSource.volume = AudioVolumeAt(elapsed, audioDuration, audioFadeIn, audioFadeOut, targetVolume);
+                else
+                    StopAudio();
+            }
+
+            if (visualsActive || audioActive)
+                yield return null;
         }
 
-        if (audioSource != null)
+        routine = null;
+    }
+
+    private static float AudioVolumeAt(float elapsed, float duration, float fadeIn, float fadeOut, float targetVolume)
+    {
+        float fadeOutStart = Mathf.Max(0f, duration - fadeOut);
+        if (elapsed < fadeIn)
+            return Mathf.Lerp(0f, targetVolume, elapsed / Mathf.Max(0.0001f, fadeIn));
+        if (elapsed > fadeOutStart)
+            return Mathf.Lerp(targetVolume, 0f, (elapsed - fadeOutStart) / Mathf.Max(0.0001f, fadeOut));
+        return targetVolume;
+    }
+
+    private void AnimateVisuals(float elapsed)
+    {
+        if (textRect != null)
         {
-            audioSource.Stop();
-            audioSource.volume = 0f;
+            float tp = (Mathf.Sin(elapsed * textPulseFrequency * Mathf.PI * 2f) + 1f) * 0.5f;
+            float scale = Mathf.Lerp(textPulseMinScale, textPulseMaxScale, tp);
+            textRect.localScale = new Vector3(scale, scale, 1f);
         }
 
+        if (flashImage != null)
+        {
+            float tf = (Mathf.Sin(elapsed * flashFrequency * Mathf.PI * 2f) + 1f) * 0.5f;
+            flashImage.color = new Color(flashColor.r, flashColor.g, flashColor.b, tf * flashMaxAlpha);
+        }
+    }
+
+    private void HideVisuals()
+    {
         if (flashImage != null)
             flashImage.color = new Color(flashColor.r, flashColor.g, flashColor.b, 0f);
 
@@ -172,7 +187,11 @@ public class OvertimeAlert : MonoBehaviour
 
         if (text != null)
             textRect.gameObject.SetActive(false);
+    }
 
-        routine = null;
+    private void StopAudio()
+    {
+        audioSource.Stop();
+        audioSource.volume = 0f;
     }
 }

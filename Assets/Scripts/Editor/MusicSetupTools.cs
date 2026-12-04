@@ -11,7 +11,7 @@ public static class MusicSetupTools
     private static readonly Regex IntroPattern = new Regex(@"(^|[\s_\-])intro$", RegexOptions.IgnoreCase);
     private static readonly Regex OutroPattern = new Regex(@"(^|[\s_\-])outro$", RegexOptions.IgnoreCase);
     private static readonly Regex LoopPattern = new Regex(@"(^|[\s_\-])loop\s*(\d+)$", RegexOptions.IgnoreCase);
-    private static readonly Regex BridgePattern = new Regex(@"(^|[\s_\-])puente\s*(\d+)$", RegexOptions.IgnoreCase);
+    private static readonly Regex BridgePattern = new Regex(@"(^|[\s_\-])(?:puente|bridge)\s*(\d+)$", RegexOptions.IgnoreCase);
 
     private class ClipSet
     {

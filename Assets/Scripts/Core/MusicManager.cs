@@ -22,7 +22,7 @@ public class MusicLoopSection
 public class SceneMusicConfig
 {
     public int sceneIndex;
-    [Tooltip("Carpeta con los clips de esta escena (ej. Assets/Music/TrejoMusic/Ciudad). 'Tools > Manners > Música > Asignar loops por nombre' llena los campos de abajo leyendo los nombres de los archivos: '<prefijo> intro', '<prefijo> loopN', '<prefijo> puenteN' y '<prefijo> outro'. Si se deja vacío, se deduce de la carpeta de los clips ya asignados.")]
+    [Tooltip("Carpeta con los clips de esta escena (ej. Assets/Music/TrejoMusic/CiudadV2). 'Tools > Manners > Música > Asignar loops por nombre' llena los campos de abajo leyendo los nombres de los archivos: '<prefijo> intro', '<prefijo> loopN', '<prefijo> puenteN' (o 'bridgeN') y '<prefijo> outro'. Si se deja vacío, se deduce de la carpeta de los clips ya asignados.")]
     public string clipFolder;
     [Tooltip("Opcional. Suena una vez al inicio y luego pasa a los loops.")]
     public AudioClip introClip;
@@ -41,6 +41,9 @@ public class MusicManager : MonoBehaviour
     public static MusicManager Instance { get; private set; }
 
     [Header("Music Settings")]
+    [Tooltip("Opcional. Suena una vez al entrar al menú principal y enlaza sin corte con 'Menu Music'. Si se deja vacío, solo suena 'Menu Music' en bucle.")]
+    [SerializeField] private AudioClip menuIntroClip;
+    [Tooltip("Música del menú principal. Se repite en bucle mientras se está en el menú (después de 'Menu Intro Clip', si hay).")]
     [SerializeField] private AudioClip menuMusic;
     [Tooltip("Un entry por escena de gameplay. Puedes dejar introClip vacío si la escena solo tiene loop.")]
     [SerializeField] private SceneMusicConfig[] sceneMusicConfigs;
@@ -78,6 +81,9 @@ public class MusicManager : MonoBehaviour
     private AudioClip lastRegularLoop;
     private bool overtimeStarted;
     private AudioSource menuSource;
+    private AudioSource menuIntroSource;
+    private Coroutine menuMusicCoroutine;
+    private double menuLoopStartDsp;
     private AudioSource sfxLoopSource;
     private AudioSource sfxOneShotSource;
     private float savedMusicVolume;
@@ -162,6 +168,8 @@ public class MusicManager : MonoBehaviour
         menuSource.spatialBlend = 0f;
         menuSource.priority = 0;
 
+        menuIntroSource = CreateMusicSource();
+
         sfxLoopSource = gameObject.AddComponent<AudioSource>();
         sfxLoopSource.loop = true;
         sfxLoopSource.playOnAwake = false;
@@ -197,12 +205,8 @@ public class MusicManager : MonoBehaviour
         sfxVolume = PlayerPrefs.GetFloat(SFX_VOLUME_KEY, sfxVolume);
 
         ApplyMusicVolumeImmediate(musicVolume);
-
-        if (menuSource != null)
-        {
-            menuSource.DOKill();
-            menuSource.volume = musicVolume;
-        }
+        ResetMenuSourceVolume(menuSource);
+        ResetMenuSourceVolume(menuIntroSource);
 
         if (sfxLoopSource != null)
         {
@@ -221,31 +225,108 @@ public class MusicManager : MonoBehaviour
     public void PlayMenuMusic()
     {
         if (menuMusic == null || menuSource == null) return;
-        if (menuSource.isPlaying) return;
-        menuSource.clip = menuMusic;
-        menuSource.volume = musicVolume;
-        menuSource.Play();
+        if (IsMenuMusicActive()) return;
+
+        if (menuIntroClip == null)
+        {
+            PrepareMenuSource(menuSource, menuMusic, true).Play();
+            return;
+        }
+
+        menuMusicCoroutine = StartCoroutine(UseSequentialPlayback ? WebMenuMusicRoutine() : MenuMusicRoutine());
+    }
+
+    private IEnumerator MenuMusicRoutine()
+    {
+        PrepareMenuSource(menuIntroSource, menuIntroClip, false).Play();
+        RequestAudioData(menuMusic);
+        double introLength = ClipLength(menuIntroClip);
+        while (menuIntroSource.isPlaying && introLength - menuIntroSource.time > ScheduleLead)
+            yield return null;
+
+        menuLoopStartDsp = AudioSettings.dspTime + Math.Max(0.05, introLength - menuIntroSource.time);
+        PrepareMenuSource(menuSource, menuMusic, true).PlayScheduled(menuLoopStartDsp);
+        menuMusicCoroutine = null;
+    }
+
+    private bool IsMenuMusicActive()
+    {
+        return menuMusicCoroutine != null
+            || menuSource.isPlaying
+            || menuIntroSource.isPlaying
+            || AudioSettings.dspTime < menuLoopStartDsp;
+    }
+
+    private AudioSource PrepareMenuSource(AudioSource source, AudioClip clip, bool loop)
+    {
+        source.DOKill();
+        source.clip = clip;
+        source.loop = loop;
+        source.volume = musicVolume;
+        return source;
+    }
+
+    private IEnumerator WebMenuMusicRoutine()
+    {
+        RequestAudioData(menuMusic);
+        yield return StartWebClip(menuSource, menuIntroClip, false);
+        if (menuSource.clip == menuIntroClip)
+        {
+            yield return WaitForWebClipEnd(ClipLength(menuIntroClip));
+            yield return StartWebClip(menuSource, menuMusic, true);
+        }
+        menuMusicCoroutine = null;
     }
 
     public void FadeOutMenuMusic(float duration)
     {
-        if (menuSource == null || !menuSource.isPlaying) return;
-        menuSource.DOKill();
-        menuSource.DOFade(0f, duration).SetUpdate(true).OnComplete(() =>
-        {
+        if (menuSource == null) return;
+        StopMenuMusicCoroutine();
+        if (AudioSettings.dspTime < menuLoopStartDsp)
             menuSource.Stop();
-            menuSource.volume = musicVolume;
+        menuLoopStartDsp = 0;
+        FadeOutMenuSource(menuIntroSource, duration);
+        FadeOutMenuSource(menuSource, duration);
+    }
+
+    private void FadeOutMenuSource(AudioSource source, float duration)
+    {
+        if (!source.isPlaying) return;
+        source.DOKill();
+        source.DOFade(0f, duration).SetUpdate(true).OnComplete(() =>
+        {
+            source.Stop();
+            source.volume = musicVolume;
         });
     }
 
     private void StopMenuMusic()
     {
-        if (menuSource != null)
-        {
-            menuSource.DOKill();
-            menuSource.Stop();
-            menuSource.volume = musicVolume;
-        }
+        if (menuSource == null) return;
+        StopMenuMusicCoroutine();
+        menuLoopStartDsp = 0;
+        StopMenuSource(menuIntroSource);
+        StopMenuSource(menuSource);
+    }
+
+    private void StopMenuSource(AudioSource source)
+    {
+        ResetMenuSourceVolume(source);
+        source.Stop();
+    }
+
+    private void StopMenuMusicCoroutine()
+    {
+        if (menuMusicCoroutine == null) return;
+        StopCoroutine(menuMusicCoroutine);
+        menuMusicCoroutine = null;
+    }
+
+    private void ResetMenuSourceVolume(AudioSource source)
+    {
+        if (source == null) return;
+        source.DOKill();
+        source.volume = musicVolume;
     }
 
     private SceneMusicConfig GetCurrentSceneConfig()
@@ -753,7 +834,8 @@ public class MusicManager : MonoBehaviour
     {
         musicVolume = Mathf.Clamp01(volume);
         ApplyMusicVolumeImmediate(musicVolume);
-        if (menuSource != null) { menuSource.DOKill(); menuSource.volume = musicVolume; }
+        ResetMenuSourceVolume(menuSource);
+        ResetMenuSourceVolume(menuIntroSource);
         isVolumeReduced = false;
         savedMusicVolume = musicVolume;
     }
